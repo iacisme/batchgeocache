@@ -79,6 +79,7 @@ class ResultCombiner:
     # Main combine function
     # --------------------------------------------------------
 
+
     def combine_all(self) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
         """
         Combine all package outputs into final DataFrames.
@@ -104,6 +105,32 @@ class ResultCombiner:
         failure_df = _load_csv_files(failure_files)
 
         return success_df, partial_df, failure_df
+
+
+    # ------------------------------------------------------------
+    # Filter data 
+    # ------------------------------------------------------------
+
+    def filter_dataset(self, df: pd.DataFrame) -> pd.DataFrame:
+        """
+        Remove columns that the client does not want in the final delivered CSVs.
+        Safely ignores any columns that are not present in the DataFrame.
+        """
+        columns_to_drop = [
+            "latitude",
+            "longitude",
+            "display_name",
+            "normalized_address",
+            "normalization_changes",
+        ]
+
+        # Keep only columns that actually exist (avoids KeyError)
+        existing_to_drop = [col for col in columns_to_drop if col in df.columns]
+
+        if existing_to_drop:
+            return df.drop(columns=existing_to_drop).copy()
+        return df.copy()
+
 
     # --------------------------------------------------------
     # Optional export
